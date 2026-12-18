@@ -1,0 +1,2 @@
+{"name":"صانع البطاقات","short_name":"البطاقات","description":"تصميم بطاقات الموظفين وإصدارها على الجهاز","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#2340c7",
+"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
