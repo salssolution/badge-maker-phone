@@ -18,7 +18,7 @@ window.drawCard=async(c,p)=>{
  if(photo){const k=Math.max(380/photo.width,460/photo.height),w=photo.width*k,h=photo.height*k;x.drawImage(photo,540-w/2,250+(460-h)*.3,w,h)}else{x.fillStyle='#8d97cf';x.beginPath();x.arc(540,430,88,0,7);x.fill();x.beginPath();x.ellipse(540,720,170,170,0,0,7);x.fill()}
  x.restore();x.lineWidth=10;x.strokeStyle='#fff';rr(350,250,380,460,36);x.stroke();
  x.fillStyle='#11163a';text(d.name||'الاسم الكامل',540,805,700,68,960,'center');x.fillStyle=lt?'#11163a':co.color;text(d.job||'الوظيفة',540,872,700,46,960,'center');
- const rows=[['emp','الرقم الوظيفي',d.emp||'—'],['nid','الهوية الوطنية',d.nid4?iso('••••••'+d.nid4):'—'],['from','تاريخ الإصدار',dt(d.from)],['to','تاريخ الانتهاء',dt(d.to)],['place','مكان الإصدار',d.place||'—']].filter(r=>r[0]==='to'||co.show.includes(r[0]));
+ const rows=[['emp','الرقم الوظيفي',d.emp||'—'],['nid','الهوية الوطنية',d.nid?iso(d.nid):d.nid4?iso('••••••'+d.nid4):'—'],['from','تاريخ الإصدار',dt(d.from)],['to','تاريخ الانتهاء',dt(d.to)],['place','مكان الإصدار',d.place||'—']].filter(r=>r[0]==='to'||co.show.includes(r[0]));
  rows.forEach(([,a,b],i)=>{const y=965+i*82;x.fillStyle='#555b7d';text(a,1000,y,400,42,400);x.fillStyle='#11163a';text(b,80,y,700,46,500,'left');x.fillStyle='#d5d9ec';x.fillRect(80,y+24,920,2)});
  // Approval box on the right; on the left the stamp and the signature line sit side by side.
  x.lineWidth=3;x.strokeStyle='#d5d9ec';if(!p.ap)x.setLineDash([12,9]);rr(560,1355,440,265,20);x.stroke();x.setLineDash([]);

@@ -9,7 +9,7 @@ const digits=s=>String(s??'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replac
 const clean=(s,max)=>String(s??'').normalize('NFC').replace(/[\u0000-\u001f\u007f​-‏‪-‮⁦-⁩]/g,' ').replace(/\s+/g,' ').trim().slice(0,max);
 const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s+'T00:00:00'));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const SHOW=[['emp','الرقم الوظيفي'],['nid','آخر 4 أرقام من الهوية'],['from','تاريخ الإصدار'],['place','مكان الإصدار']];
+const SHOW=[['emp','الرقم الوظيفي'],['nid','رقم الهوية الوطنية'],['from','تاريخ الإصدار'],['place','مكان الإصدار']];
 
 // Storage
 const store=(()=>{let dbp;const open=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('badge-maker',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
@@ -62,20 +62,20 @@ function cardsPage(){
 }
 
 function cardForm(id){
- const old=id&&CARDS.find(c=>c.id===id);if(id&&!old)return notFound();const t=today(),v=old||{name:'',job:'',emp:'',nid4:'',place:'',from:t,to:addYear(t),photo:''};
+ const old=id&&CARDS.find(c=>c.id===id);if(id&&!old)return notFound();const t=today(),v=old||{name:'',job:'',emp:'',nid:'',place:'',from:t,to:addYear(t),photo:''};
  page(old?'تعديل البطاقة':'بطاقة جديدة',`${old?.status==='issued'?'<p class="note">هذه البطاقة صادرة. حفظ التعديل يعيدها مسودة، فتحتاج إلى إصدارها من جديد.</p>':''}
  <form class="split" novalidate><div class="grid">${field('الاسم الكامل','name',v.name,'required maxlength="50" autocomplete="off"')}${field('الوظيفة','job',v.job,'required maxlength="40"')}
- ${field('الرقم الوظيفي','emp',v.emp,'maxlength="12" inputmode="numeric"')}${field('آخر 4 أرقام من الهوية','nid4',v.nid4,'maxlength="4" inputmode="numeric"','اختياري. لا نطلب رقم الهوية كاملاً.')}
+ ${field('الرقم الوظيفي','emp',v.emp,'maxlength="12" inputmode="numeric"')}${field('رقم الهوية الوطنية','nid',v.nid||'','maxlength="10" inputmode="numeric"',v.nid4&&!v.nid?'البطاقة تعرض الآن آخر 4 أرقام فقط. اكتب الرقم كاملاً لإظهاره.':'اختياري. 10 أرقام، يُطبع كاملاً على البطاقة.')}
  ${field('تاريخ الإصدار','from',v.from,'type="date" required')}${field('تاريخ الانتهاء','to',v.to,'type="date" required')}${field('مكان الإصدار','place',v.place,'maxlength="30"')}
  <label>الصورة الشخصية<input type="file" accept="image/*" data-img="photo" data-max="900" data-type="image/jpeg"><small>${v.photo?'توجد صورة. اختر صورة جديدة لاستبدالها.':'من الكاميرا أو المعرض'}</small></label>
  <p class="w err" role="alert"></p><div class="w row"><button class="btn go">حفظ</button><a class="btn" href="${old?'#/card/'+e(old.id):'#/cards'}">إلغاء</a></div></div>${preview()}</form>`);
  const f=$('form'),c=$('canvas');f.dataset.photo=v.photo;
  // form.elements: on the form itself, .name and .title are the form's own attributes.
- const F=f.elements,read=()=>({name:clean(F.name.value,50),job:clean(F.job.value,40),emp:digits(F.emp.value).slice(0,12),nid4:digits(F.nid4.value).slice(0,4),place:clean(F.place.value,30),from:F.from.value,to:F.to.value,photo:f.dataset.photo});
+ const F=f.elements,read=()=>({name:clean(F.name.value,50),job:clean(F.job.value,40),emp:digits(F.emp.value).slice(0,12),nid:digits(F.nid.value).slice(0,10),nid4:digits(F.nid.value)?'':(old?.nid4||''),place:clean(F.place.value,30),from:F.from.value,to:F.to.value,photo:f.dataset.photo});
  const draw=()=>drawCard(c,{co:design(),card:read(),ap:null});draw();
- f.addEventListener('input',ev=>{if(['emp','nid4'].includes(ev.target.name))ev.target.value=digits(ev.target.value);draw()});wireImages(f,draw);
+ f.addEventListener('input',ev=>{if(['emp','nid'].includes(ev.target.name))ev.target.value=digits(ev.target.value);draw()});wireImages(f,draw);
  f.addEventListener('submit',async ev=>{ev.preventDefault();const d=read(),out=$('.err',f);
-  const bad=!d.name?'اكتب الاسم الكامل.':!d.job?'اكتب الوظيفة.':d.nid4&&d.nid4.length!==4?'اكتب آخر 4 أرقام من الهوية، أو اترك الحقل فارغاً.':!isDate(d.from)||!isDate(d.to)?'التاريخ غير صالح.':d.to<=d.from?'يجب أن يكون تاريخ الانتهاء بعد تاريخ الإصدار.':!d.photo?'أضف الصورة الشخصية.':d.emp&&CARDS.some(x=>x.emp===d.emp&&x.id!==old?.id)?'يوجد موظف آخر بالرقم الوظيفي نفسه.':'';
+  const bad=!d.name?'اكتب الاسم الكامل.':!d.job?'اكتب الوظيفة.':d.nid&&!/^[12]\d{9}$/.test(d.nid)?'رقم الهوية 10 أرقام ويبدأ بـ 1 أو 2، أو اترك الحقل فارغاً.':!isDate(d.from)||!isDate(d.to)?'التاريخ غير صالح.':d.to<=d.from?'يجب أن يكون تاريخ الانتهاء بعد تاريخ الإصدار.':!d.photo?'أضف الصورة الشخصية.':d.emp&&CARDS.some(x=>x.emp===d.emp&&x.id!==old?.id)?'يوجد موظف آخر بالرقم الوظيفي نفسه.':'';
   if(bad){out.textContent=bad;return}
   const card={...(old||{id:newId(),created:Date.now()}),...d,status:'draft',ap:null,design:null,updated:Date.now()};
   CARDS=old?CARDS.map(x=>x.id===old.id?card:x):[...CARDS,card];if(await save())location.hash='#/card/'+card.id});
@@ -114,7 +114,7 @@ function settingsPage(){
  <p class="w err" role="alert"></p><div class="w row"><button class="btn go">حفظ</button></div></div>${preview()}</form>`);
  const f=$('form'),c=$('canvas');for(const k of ['logo','stamp','sig'])f.dataset[k]=k==='sig'?S.ap.sig:S[k];
  const F=f.elements,read=()=>({name:clean(F.name.value,60),title:clean(F.title.value,40),color:/^#[0-9a-f]{6}$/i.test(F.color.value)?F.color.value:S.color,show:$$('[name=show]:checked',f).map(i=>i.value),logo:f.dataset.logo,stamp:f.dataset.stamp,ap:{name:clean(F.apname.value,60),title:clean(F.aptitle.value,40),sig:f.dataset.sig}});
- const sample={name:'اسم الموظف',job:'الوظيفة',emp:'10001',nid4:'0000',place:'الرياض',from:t,to:addYear(t),photo:''};
+ const sample={name:'اسم الموظف',job:'الوظيفة',emp:'10001',nid:'1000000000',place:'الرياض',from:t,to:addYear(t),photo:''};
  const draw=()=>{const v=read();drawCard(c,{co:v,card:sample,ap:v.ap.name?{...v.ap,date:t}:null})};draw();
  f.addEventListener('input',draw);wireImages(f,draw);
  for(const b of $$('[data-clear]',f))b.onclick=()=>{f.dataset[b.dataset.clear]='';b.previousElementSibling?.remove();b.remove();draw()};
@@ -146,7 +146,7 @@ function route(){const [,a='cards',b]=location.hash.split('/');
  ({new:()=>cardForm(),edit:()=>cardForm(b),card:()=>cardPage(b),settings:settingsPage,backup:backupPage}[a]||cardsPage)()}
 addEventListener('hashchange',route);
 load().then(()=>{route();navigator.storage?.persist?.().catch(()=>{})}).catch(()=>{app.innerHTML='<p class="note bad">تعذر فتح التخزين على هذا الجهاز. جرّب متصفح Chrome، وتأكد أنك لست في وضع التصفح الخاص.</p>'});
-const APP_VERSION=5;
+const APP_VERSION=6;
 // A new version takes over as soon as it is downloaded; reload once so the page uses it.
 if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let done=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});

@@ -3,7 +3,7 @@
 An offline badge maker for Android and other phones. Everything stays on the phone: no server, no accounts, no internet needed after the first visit.
 
 - Set up the organization once: name, card title, color, logo, stamp, approver name, title and signature.
-- Add employees with a photo from the camera, issue their cards, and download each one as a PDF (85.6 × 54 mm) or a PNG.
+- Add employees (optional full national ID, printed in full) with a photo from the camera, issue their cards, and download each one as a PDF (85.6 × 54 mm) or a PNG.
 - Issued cards keep the design, approver and signature they were issued with.
 - Backup and restore: one JSON file with all settings, cards and images.
 
