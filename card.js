@@ -20,15 +20,15 @@ window.drawCard=async(c,p)=>{
  x.fillStyle='#11163a';text(d.name||'الاسم الكامل',540,805,700,68,960,'center');x.fillStyle=lt?'#11163a':co.color;text(d.job||'الوظيفة',540,872,700,46,960,'center');
  const rows=[['emp','الرقم الوظيفي',d.emp||'—'],['nid','الهوية الوطنية',d.nid4?iso('••••••'+d.nid4):'—'],['from','تاريخ الإصدار',dt(d.from)],['to','تاريخ الانتهاء',dt(d.to)],['place','مكان الإصدار',d.place||'—']].filter(r=>r[0]==='to'||co.show.includes(r[0]));
  rows.forEach(([,a,b],i)=>{const y=965+i*82;x.fillStyle='#555b7d';text(a,1000,y,400,42,400);x.fillStyle='#11163a';text(b,80,y,700,46,500,'left');x.fillStyle='#d5d9ec';x.fillRect(80,y+24,920,2)});
- // Approval box on the right, stamp and signature on the left.
+ // Approval box on the right; on the left the stamp and the signature line sit side by side.
  x.lineWidth=3;x.strokeStyle='#d5d9ec';if(!p.ap)x.setLineDash([12,9]);rr(560,1355,440,265,20);x.stroke();x.setLineDash([]);
- if(p.ap){x.fillStyle='#555b7d';text('اعتمدها',975,1408,400,32,390);x.fillStyle='#11163a';text(p.ap.name||'—',975,1465,700,42,390);
-  if(p.ap.title){x.fillStyle='#555b7d';text(p.ap.title,975,1517,400,34,390)}x.fillStyle='#555b7d';text(dt(p.ap.date),975,1575,400,32,390)}
+ if(p.ap){const y=p.ap.title?1440:1465;x.fillStyle='#11163a';text(p.ap.name||'—',975,y,700,44,390);
+  if(p.ap.title){x.fillStyle='#555b7d';text(p.ap.title,975,y+57,400,34,390)}x.fillStyle='#555b7d';text(dt(p.ap.date),975,y+(p.ap.title?117:62),400,32,390)}
  else{x.fillStyle='#8d97cf';text('اسم المعتمد',780,1475,700,34,380,'center');text('ومسماه وتاريخ الاعتماد',780,1522,400,30,380,'center')}
- if(stamp){const k=Math.min(190/stamp.width,190/stamp.height),w=stamp.width*k,h=stamp.height*k;x.save();x.globalCompositeOperation='multiply';x.globalAlpha=.8;x.drawImage(stamp,190-w/2,1440-h/2,w,h);x.restore()}
- else if(!p.ap){x.setLineDash([12,9]);x.lineWidth=3;x.strokeStyle='#d5d9ec';x.beginPath();x.arc(190,1440,85,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#8d97cf';text('الختم',190,1452,700,32,150,'center')}
- if(sig){const k=Math.min(300/sig.width,110/sig.height),w=sig.width*k,h=sig.height*k;x.save();x.globalCompositeOperation='multiply';x.drawImage(sig,320-w/2,1560-h,w,h);x.restore()}
- x.lineWidth=3;x.strokeStyle='#11163a';x.beginPath();x.moveTo(110,1565);x.lineTo(500,1565);x.stroke();x.fillStyle='#555b7d';text('التوقيع',305,1608,400,30,380,'center');
+ if(stamp){const k=Math.min(150/stamp.width,150/stamp.height),w=stamp.width*k,h=stamp.height*k;x.save();x.globalCompositeOperation='multiply';x.globalAlpha=.8;x.drawImage(stamp,160-w/2,1487-h/2,w,h);x.restore()}
+ else if(!p.ap){x.setLineDash([12,9]);x.lineWidth=3;x.strokeStyle='#d5d9ec';x.beginPath();x.arc(160,1487,72,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#8d97cf';text('الختم',160,1499,700,32,130,'center')}
+ if(sig){const k=Math.min(260/sig.width,120/sig.height),w=sig.width*k,h=sig.height*k;x.save();x.globalCompositeOperation='multiply';x.drawImage(sig,400-w/2,1558-h,w,h);x.restore()}
+ x.lineWidth=3;x.strokeStyle='#11163a';x.beginPath();x.moveTo(265,1565);x.lineTo(535,1565);x.stroke();x.fillStyle='#555b7d';text('التوقيع',400,1608,400,30,260,'center');
  x.fillStyle=co.color;x.fillRect(0,1642,1080,70);
  x.restore();return true;
 };
