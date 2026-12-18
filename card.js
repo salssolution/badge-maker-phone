@@ -23,7 +23,7 @@ window.drawCard=async(c,p)=>{
  // Approval box on the right; on the left the stamp and the signature line sit side by side.
  x.lineWidth=3;x.strokeStyle='#d5d9ec';if(!p.ap)x.setLineDash([12,9]);rr(560,1355,440,265,20);x.stroke();x.setLineDash([]);
  if(p.ap){const y=p.ap.title?1440:1465;x.fillStyle='#11163a';text(p.ap.name||'—',975,y,700,44,390);
-  if(p.ap.title){x.fillStyle='#555b7d';text(p.ap.title,975,y+57,400,34,390)}x.fillStyle='#555b7d';text(dt(p.ap.date),975,y+(p.ap.title?117:62),400,32,390)}
+  if(p.ap.title){x.fillStyle='#555b7d';text(p.ap.title,975,y+57,400,34,390)}x.fillStyle='#555b7d';text(dt(p.card.from||p.ap.date),975,y+(p.ap.title?117:62),400,32,390)}
  else{x.fillStyle='#8d97cf';text('اسم المعتمد',780,1475,700,34,380,'center');text('ومسماه وتاريخ الاعتماد',780,1522,400,30,380,'center')}
  if(stamp){const k=Math.min(150/stamp.width,150/stamp.height),w=stamp.width*k,h=stamp.height*k;x.save();x.globalCompositeOperation='multiply';x.globalAlpha=.8;x.drawImage(stamp,160-w/2,1487-h/2,w,h);x.restore()}
  else if(!p.ap){x.setLineDash([12,9]);x.lineWidth=3;x.strokeStyle='#d5d9ec';x.beginPath();x.arc(160,1487,72,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#8d97cf';text('الختم',160,1499,700,32,130,'center')}

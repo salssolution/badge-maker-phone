@@ -63,7 +63,7 @@ function cardsPage(){
 
 function cardForm(id){
  const old=id&&CARDS.find(c=>c.id===id);if(id&&!old)return notFound();const t=today(),v=old||{name:'',job:'',emp:'',nid:'',place:'',from:t,to:addYear(t),photo:''};
- page(old?'تعديل البطاقة':'بطاقة جديدة',`${old?.status==='issued'?'<p class="note">هذه البطاقة صادرة. حفظ التعديل يعيدها مسودة، فتحتاج إلى إصدارها من جديد.</p>':''}
+ page(old?'تعديل البطاقة':'بطاقة جديدة',`${old?.status==='issued'?'<p class="note">هذه البطاقة صادرة. التعديل يُطبق عليها مباشرة وتبقى صادرة. حمّلها من جديد بعد الحفظ.</p>':''}
  <form class="split" novalidate><div class="grid">${field('الاسم الكامل','name',v.name,'required maxlength="50" autocomplete="off"')}${field('الوظيفة','job',v.job,'required maxlength="40"')}
  ${field('الرقم الوظيفي','emp',v.emp,'maxlength="12" inputmode="numeric"')}${field('رقم الهوية الوطنية','nid',v.nid||'','maxlength="10" inputmode="numeric"',v.nid4&&!v.nid?'البطاقة تعرض الآن آخر 4 أرقام فقط. اكتب الرقم كاملاً لإظهاره.':'اختياري. 10 أرقام، يُطبع كاملاً على البطاقة.')}
  ${field('تاريخ الإصدار','from',v.from,'type="date" required')}${field('تاريخ الانتهاء','to',v.to,'type="date" required')}${field('مكان الإصدار','place',v.place,'maxlength="30"')}
@@ -77,7 +77,7 @@ function cardForm(id){
  f.addEventListener('submit',async ev=>{ev.preventDefault();const d=read(),out=$('.err',f);
   const bad=!d.name?'اكتب الاسم الكامل.':!d.job?'اكتب الوظيفة.':d.nid&&!/^[12]\d{9}$/.test(d.nid)?'رقم الهوية 10 أرقام ويبدأ بـ 1 أو 2، أو اترك الحقل فارغاً.':!isDate(d.from)||!isDate(d.to)?'التاريخ غير صالح.':d.to<=d.from?'يجب أن يكون تاريخ الانتهاء بعد تاريخ الإصدار.':!d.photo?'أضف الصورة الشخصية.':d.emp&&CARDS.some(x=>x.emp===d.emp&&x.id!==old?.id)?'يوجد موظف آخر بالرقم الوظيفي نفسه.':'';
   if(bad){out.textContent=bad;return}
-  const card={...(old||{id:newId(),created:Date.now()}),...d,status:'draft',ap:null,design:null,updated:Date.now()};
+  const card={...(old||{id:newId(),created:Date.now()}),...d,...(old?.status==='issued'?{}:{status:'draft',ap:null,design:null}),updated:Date.now()};
   CARDS=old?CARDS.map(x=>x.id===old.id?card:x):[...CARDS,card];if(await save())location.hash='#/card/'+card.id});
 }
 
@@ -146,7 +146,7 @@ function route(){const [,a='cards',b]=location.hash.split('/');
  ({new:()=>cardForm(),edit:()=>cardForm(b),card:()=>cardPage(b),settings:settingsPage,backup:backupPage}[a]||cardsPage)()}
 addEventListener('hashchange',route);
 load().then(()=>{route();navigator.storage?.persist?.().catch(()=>{})}).catch(()=>{app.innerHTML='<p class="note bad">تعذر فتح التخزين على هذا الجهاز. جرّب متصفح Chrome، وتأكد أنك لست في وضع التصفح الخاص.</p>'});
-const APP_VERSION=6;
+const APP_VERSION=7;
 // A new version takes over as soon as it is downloaded; reload once so the page uses it.
 if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let done=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
