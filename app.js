@@ -30,7 +30,7 @@ function knockout(q){const g=q.getContext('2d'),im=g.getImageData(0,0,q.width,q.
  for(let x=0;x<W;x++)edge.push(x,(H-1)*W+x);for(let y=0;y<H;y++)edge.push(y*W,y*W+W-1);
  const solid=edge.filter(i=>d[i*4+3]>200);if(solid.length<edge.length*.6)return q; // already see-through
  const med=c=>{const v=solid.map(i=>d[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]},bg=[med(0),med(1),med(2)];
- for(let o=0;o<d.length;o+=4){const dist=Math.hypot(d[o]-bg[0],d[o+1]-bg[1],d[o+2]-bg[2]),a=Math.max(0,Math.min(1,(dist-45)/70));d[o+3]=Math.round(d[o+3]*a)}
+ for(let o=0;o<d.length;o+=4){const dist=Math.hypot(d[o]-bg[0],d[o+1]-bg[1],d[o+2]-bg[2]),a=Math.max(0,Math.min(1,(dist-45)/70));if(a>0)for(let c=0;c<3;c++)d[o+c]=Math.max(0,Math.min(255,Math.round(bg[c]+(d[o+c]-bg[c])/Math.max(a,.35))));d[o+3]=Math.round(d[o+3]*a)}
  g.putImageData(im,0,0);return q}
 const trim=q=>{const g=q.getContext('2d'),{data}=g.getImageData(0,0,q.width,q.height);let t=q.height,l=q.width,b=-1,r=-1;
  for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++){if(data[(y*q.width+x)*4+3]>40){if(y<t)t=y;if(y>b)b=y;if(x<l)l=x;if(x>r)r=x}}
@@ -127,6 +127,7 @@ async function backupPage(){
  <dl><dt>البطاقات</dt><dd>${CARDS.length}</dd>${est?`<dt>المساحة المستخدمة</dt><dd>${(est.usage/1048576).toFixed(1)} ميغابايت</dd>`:''}<dt>حماية من الحذف التلقائي</dt><dd>${kept?'مفعّلة':'غير مفعّلة'}</dd></dl>
  <h2>حفظ نسخة</h2><p>ملف واحد فيه الإعدادات والبطاقات والصور. يحتوي بيانات شخصية، فلا ترسله لأحد.</p><p><button class="btn go" id="export">حفظ نسخة احتياطية</button></p>
  <h2>استرجاع نسخة</h2><p>يستبدل كل ما على هذا الجهاز بمحتوى الملف.</p><label>ملف النسخة<input type="file" id="import" accept=".json,application/json"></label><p class="err" role="alert"></p>
+ <p><small>إصدار التطبيق: ${APP_VERSION}</small></p>
  <h2>حذف كل البيانات</h2><p><button class="btn danger" id="wipe">حذف كل البيانات من هذا الجهاز</button></p>`);
  $('#export').onclick=()=>download(new Blob([JSON.stringify({app:'badge-maker',version:1,saved:new Date().toISOString(),settings:S,cards:CARDS})],{type:'application/json'}),`نسخة-البطاقات-${today()}.json`);
  $('#import').onchange=async ev=>{const f=ev.target.files[0],out=$('.err');if(!f)return;try{const d=JSON.parse(await f.text());
@@ -145,4 +146,8 @@ function route(){const [,a='cards',b]=location.hash.split('/');
  ({new:()=>cardForm(),edit:()=>cardForm(b),card:()=>cardPage(b),settings:settingsPage,backup:backupPage}[a]||cardsPage)()}
 addEventListener('hashchange',route);
 load().then(()=>{route();navigator.storage?.persist?.().catch(()=>{})}).catch(()=>{app.innerHTML='<p class="note bad">تعذر فتح التخزين على هذا الجهاز. جرّب متصفح Chrome، وتأكد أنك لست في وضع التصفح الخاص.</p>'});
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const APP_VERSION=5;
+// A new version takes over as soon as it is downloaded; reload once so the page uses it.
+if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}
