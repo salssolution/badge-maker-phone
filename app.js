@@ -23,11 +23,20 @@ const design=()=>({name:S.name,title:S.title,color:S.color,show:[...S.show],logo
 const payload=c=>c.status==='issued'?{co:c.design,card:c,ap:c.ap}:{co:design(),card:c,ap:null};
 
 // Images: resized on the phone; signatures and stamps lose the empty paper around them.
+// Stamps and signatures: the plain background (white paper, or the black left behind when a
+// "removed" background lost its transparency in WhatsApp or a JPG) becomes see-through, then the
+// empty edges are cut off. The background colour is read from the picture's border.
+function knockout(q){const g=q.getContext('2d'),im=g.getImageData(0,0,q.width,q.height),d=im.data,W=q.width,H=q.height,edge=[];
+ for(let x=0;x<W;x++)edge.push(x,(H-1)*W+x);for(let y=0;y<H;y++)edge.push(y*W,y*W+W-1);
+ const solid=edge.filter(i=>d[i*4+3]>200);if(solid.length<edge.length*.6)return q; // already see-through
+ const med=c=>{const v=solid.map(i=>d[i*4+c]).sort((a,b)=>a-b);return v[v.length>>1]},bg=[med(0),med(1),med(2)];
+ for(let o=0;o<d.length;o+=4){const dist=Math.hypot(d[o]-bg[0],d[o+1]-bg[1],d[o+2]-bg[2]),a=Math.max(0,Math.min(1,(dist-45)/70));d[o+3]=Math.round(d[o+3]*a)}
+ g.putImageData(im,0,0);return q}
 const trim=q=>{const g=q.getContext('2d'),{data}=g.getImageData(0,0,q.width,q.height);let t=q.height,l=q.width,b=-1,r=-1;
- for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++){const o=(y*q.width+x)*4;if(data[o+3]>40&&data[o]+data[o+1]+data[o+2]<600){if(y<t)t=y;if(y>b)b=y;if(x<l)l=x;if(x>r)r=x}}
+ for(let y=0;y<q.height;y++)for(let x=0;x<q.width;x++){if(data[(y*q.width+x)*4+3]>40){if(y<t)t=y;if(y>b)b=y;if(x<l)l=x;if(x>r)r=x}}
  if(r<0)return q;const p=6,x0=Math.max(0,l-p),y0=Math.max(0,t-p),w=Math.min(q.width,r+p+1)-x0,h=Math.min(q.height,b+p+1)-y0,o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').drawImage(q,x0,y0,w,h,0,0,w,h);return o};
 async function readImage(file,max,type,cut){const u=URL.createObjectURL(file);try{const img=new Image();img.src=u;await img.decode();const k=Math.min(1,max/Math.max(img.width,img.height)),q=document.createElement('canvas');
- q.width=Math.max(1,Math.round(img.width*k));q.height=Math.max(1,Math.round(img.height*k));const g=q.getContext('2d');if(type==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,q.width,q.height)}g.drawImage(img,0,0,q.width,q.height);return (cut?trim(q):q).toDataURL(type,.88)}finally{URL.revokeObjectURL(u)}}
+ q.width=Math.max(1,Math.round(img.width*k));q.height=Math.max(1,Math.round(img.height*k));const g=q.getContext('2d');if(type==='image/jpeg'){g.fillStyle='#fff';g.fillRect(0,0,q.width,q.height)}g.drawImage(img,0,0,q.width,q.height);return (cut?trim(knockout(q)):q).toDataURL(type,.88)}finally{URL.revokeObjectURL(u)}}
 // Each <input type=file data-img="key" data-max data-type [data-trim]> fills form.dataset[key] and redraws.
 function wireImages(form,onChange){for(const i of $$('[data-img]',form))i.addEventListener('change',async()=>{const f=i.files[0],out=$('.err',form);if(!f)return;out.textContent='';
  try{form.dataset[i.dataset.img]=await readImage(f,+i.dataset.max,i.dataset.type,!!i.dataset.trim);onChange()}catch{i.value='';out.textContent='تعذر فتح الصورة. استخدم صورة JPG أو PNG.'}})}
@@ -97,7 +106,7 @@ function settingsPage(){
  ${field('اسم الجهة','name',S.name,'required maxlength="60"')}${field('عنوان البطاقة','title',S.title,'maxlength="40"','مثل: بطاقة موظف')}
  <label>الشعار<input type="file" accept="image/*" data-img="logo" data-max="500" data-type="image/png">${S.logo?`<img class="thumb" src="${e(S.logo)}" alt="الشعار الحالي">`:''}</label>
  <label>لون البطاقة<input type="color" name="color" value="${e(S.color)}"></label>
- <label class="w">الختم (اختياري)<input type="file" accept="image/*" data-img="stamp" data-max="600" data-type="image/png" data-trim="1"><small>صورة الختم على ورقة بيضاء، أو PNG بخلفية شفافة. يُقص الفراغ حوله تلقائياً.</small>${S.stamp?`<img class="thumb" src="${e(S.stamp)}" alt="الختم الحالي"> <button type="button" class="btn" data-clear="stamp">إزالة الختم</button>`:''}</label>
+ <label class="w">الختم (اختياري)<input type="file" accept="image/*" data-img="stamp" data-max="600" data-type="image/png" data-trim="1"><small>صورة الختم على ورقة بيضاء، أو بخلفية شفافة. تُزال الخلفية السادة (بيضاء أو سوداء) ويُقص الفراغ تلقائياً.</small>${S.stamp?`<img class="thumb" src="${e(S.stamp)}" alt="الختم الحالي"> <button type="button" class="btn" data-clear="stamp">إزالة الختم</button>`:''}</label>
  <fieldset class="w"><legend>البيانات الظاهرة على البطاقة</legend>${SHOW.map(([k,n])=>`<label class="ck"><input type="checkbox" name="show" value="${k}" ${S.show.includes(k)?'checked':''}>${n}</label>`).join('')}<small>يظهر تاريخ الانتهاء دائماً.</small></fieldset>
  <h2 class="w">المعتمد</h2>${field('اسم المعتمد','apname',S.ap.name,'maxlength="60"','يُطبع على كل بطاقة تُصدر من الآن')}${field('المسمى الوظيفي','aptitle',S.ap.title,'maxlength="40"','مثل: مدير الموارد البشرية')}
  <label class="w">التوقيع (اختياري)<input type="file" accept="image/*" data-img="sig" data-max="700" data-type="image/png" data-trim="1"><small>وقّع بقلم أزرق أو أسود على ورقة بيضاء وصوّرها. بدون توقيع يبقى السطر فارغاً للتوقيع بالقلم.</small>${S.ap.sig?`<img class="thumb" src="${e(S.ap.sig)}" alt="التوقيع الحالي"> <button type="button" class="btn" data-clear="sig">إزالة التوقيع</button>`:''}</label>
